@@ -47,6 +47,9 @@
       max-width: 980px;
       margin: 0 auto;
       padding: 12px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
     }
 
     .top-bar {
@@ -55,15 +58,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .view-label {
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
+    .final-view-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
       color: var(--amber);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
+    }
+
+    .final-view-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--amber-text);
     }
 
     .bg-tabs {
@@ -98,7 +111,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .toggle-group {
@@ -162,12 +175,44 @@
       border-radius: 7px;
     }
 
+    .final-summary-banner {
+      background: var(--panel);
+      border: 1px solid var(--amber);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .final-tag {
+      background: var(--amber);
+      color: var(--amber-text);
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+    }
+
+    #rostersContainer {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
     .roster-box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
 
     .roster-head {
@@ -176,8 +221,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -214,14 +259,18 @@
     .member-rows {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      flex: 1;
     }
 
     .member-row {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .member-header {
@@ -229,7 +278,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .member-left {
@@ -275,23 +324,22 @@
 
     .champ-tile {
       background: var(--slot);
-      border: 1px solid #17233b;
-      border-radius: 9px;
-      padding: 6px 4px;
-      min-height: 82px;
+      border: 1.5px solid #17233b;
+      border-radius: 8px;
+      padding: 5px 4px;
+      min-height: 54px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 4px;
       position: relative;
       user-select: none;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
     }
 
     .champ-tile.filled {
-      border-color: #254b3f;
-      background: #091718;
+      border-color: #2a486e;
+      background: #0c1729;
     }
 
     .champ-tile.dup {
@@ -299,47 +347,34 @@
       background: var(--red-bg);
     }
 
+    .cls-Cosmic { border-color: #38bdf8 !important; background: rgba(14, 116, 144, 0.32) !important; color: #bae6fd !important; }
+    .cls-Tech { border-color: #60a5fa !important; background: rgba(29, 78, 216, 0.32) !important; color: #bfdbfe !important; }
+    .cls-Mutant { border-color: #facc15 !important; background: rgba(161, 98, 7, 0.32) !important; color: #fef08a !important; }
+    .cls-Skill { border-color: #f87171 !important; background: rgba(185, 28, 28, 0.32) !important; color: #fecaca !important; }
+    .cls-Science { border-color: #4ade80 !important; background: rgba(21, 128, 61, 0.32) !important; color: #bbf7d0 !important; }
+    .cls-Mystic { border-color: #c084fc !important; background: rgba(126, 34, 206, 0.32) !important; color: #e9d5ff !important; }
+
     .empty-dash {
       color: var(--dim);
       font-size: 14px;
       font-weight: 700;
     }
 
-    .portrait {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      border: 1.5px solid #334155;
-      background: #111827;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      line-height: 1.05;
-      flex-shrink: 0;
+    .portrait-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      opacity: 0.9;
     }
-
-    .portrait-init { font-size: 12px; }
-    .portrait-cls { font-size: 8px; letter-spacing: 0.03em; opacity: 0.9; margin-top: 1px; }
-
-    .cls-Cosmic { border-color: #38bdf8; background: rgba(14, 116, 144, 0.35); color: #7dd3fc; }
-    .cls-Tech { border-color: #60a5fa; background: rgba(29, 78, 216, 0.35); color: #93c5fd; }
-    .cls-Mutant { border-color: #facc15; background: rgba(161, 98, 7, 0.35); color: #fde047; }
-    .cls-Skill { border-color: #f87171; background: rgba(185, 28, 28, 0.35); color: #fca5a5; }
-    .cls-Science { border-color: #4ade80; background: rgba(21, 128, 61, 0.35); color: #86efac; }
-    .cls-Mystic { border-color: #c084fc; background: rgba(126, 34, 206, 0.35); color: #d8b4fe; }
 
     .tile-name {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.15;
       max-width: 100%;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      word-break: break-word;
+      overflow-wrap: anywhere;
+      word-break: normal;
     }
 
     .clear-x {
@@ -350,12 +385,130 @@
       height: 16px;
       border-radius: 50%;
       border: none;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #fca5a5;
       font-size: 11px;
       font-weight: 800;
       line-height: 1;
       padding: 0;
+    }
+
+    /* Compact single-screen Final View */
+    body.final-mode .wrap {
+      padding: 6px 8px;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+
+    body.final-mode .top-bar,
+    body.final-mode .mode-row {
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+
+    body.final-mode .final-view-btn,
+    body.final-mode .bg-tab,
+    body.final-mode .toggle-btn,
+    body.final-mode .btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+
+    body.final-mode .final-summary-banner {
+      padding: 4px 8px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      border-radius: 8px;
+    }
+
+    body.final-mode .roster-box {
+      padding: 6px;
+      margin-bottom: 0;
+      border-radius: 10px;
+      min-height: 0;
+    }
+
+    body.final-mode .roster-head {
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+    }
+
+    body.final-mode .roster-title,
+    body.final-mode .diversity-readout {
+      font-size: 11px;
+    }
+
+    body.final-mode .roster-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+    }
+
+    body.final-mode .member-rows {
+      display: grid;
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+      gap: 3px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    body.final-mode .member-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      align-items: center;
+      gap: 5px;
+      padding: 2px 4px;
+      border-radius: 6px;
+      min-height: 0;
+    }
+
+    body.final-mode .member-header {
+      margin-bottom: 0;
+      gap: 4px;
+    }
+
+    body.final-mode .member-left {
+      gap: 4px;
+    }
+
+    body.final-mode .member-num {
+      width: 16px;
+      height: 16px;
+      font-size: 9px;
+      border-radius: 4px;
+    }
+
+    body.final-mode .member-title {
+      font-size: 10px;
+    }
+
+    body.final-mode .slots-5 {
+      gap: 3px;
+      height: 100%;
+    }
+
+    body.final-mode .champ-tile {
+      min-height: 0;
+      height: 100%;
+      padding: 1px 2px;
+      border-radius: 5px;
+      border-width: 1px;
+    }
+
+    body.final-mode .tile-name {
+      font-size: 8px;
+      line-height: 1.05;
+    }
+
+    body.final-mode .empty-dash {
+      font-size: 10px;
+    }
+
+    body.final-mode .portrait-dot {
+      width: 11px;
+      height: 11px;
+      border-width: 1px;
     }
 
     .toast {
@@ -451,13 +604,21 @@
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <div class="view-label">FINAL VIEW</div>
+      <button id="finalViewBtn" class="final-view-btn" type="button">FINAL VIEW</button>
       <div class="bg-tabs" role="tablist">
         <button class="bg-tab active" data-bg="1" type="button">BG1</button>
         <button class="bg-tab" data-bg="2" type="button">BG2</button>
         <button class="bg-tab" data-bg="3" type="button">BG3</button>
         <button class="bg-tab" data-bg="ALL" type="button">ALL BGs</button>
       </div>
+    </div>
+
+    <div id="finalViewBanner" class="final-summary-banner hidden">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="final-tag">FINAL VIEW</span>
+        <span id="finalSummaryText">Ready for War placement</span>
+      </div>
+      <button id="exitFinalViewBtn" class="btn btn-sm" type="button">Back to Planner</button>
     </div>
 
     <div class="mode-row">
@@ -505,14 +666,14 @@
       <h3 id="slotModalTitle" class="modal-title">Defender Slot</h3>
       <form id="slotForm">
         <div class="field">
-          <label for="champNameInput">Champion (type to search list)</label>
+          <label for="champNameInput">Champion (type to search available list)</label>
           <input id="champNameInput" type="text" required autocomplete="off" placeholder="Type champion name, e.g. Abomination..." />
           <div id="champSuggestions" class="suggest-list hidden"></div>
         </div>
         <div class="field">
-          <label for="champClassSelect">Class</label>
+          <label for="champClassSelect">Class Filter / Class</label>
           <select id="champClassSelect">
-            <option value="">None</option>
+            <option value="">None (All Classes)</option>
             <option value="Cosmic">Cosmic</option>
             <option value="Tech">Tech</option>
             <option value="Mutant">Mutant</option>
@@ -545,7 +706,6 @@
       ["Archangel", "Mutant"],
       ["Arnim Zola", "Tech"],
       ["Attuma", "Skill"],
-      ["Awakened" , ""],
       ["Baron Zemo", "Skill"],
       ["Bastion", "Tech"],
       ["Beta Ray Bill", "Cosmic"],
@@ -765,7 +925,7 @@
       ["Wong", "Mystic"],
       ["X-23", "Mutant"],
       ["Yondu", "Tech"]
-    ].filter(([n, c]) => Boolean(c));
+    ];
 
     const CHAMP_CLASS_MAP = new Map(
       CHAMPIONS.map(([name, cls]) => [name.trim().toLowerCase(), cls])
@@ -788,6 +948,7 @@
         viewBg: "1",
         portraitOnly: false,
         editMode: false,
+        finalView: false,
         bgs: {
           "1": makeMembers(DEFAULT_MEMBERS_PER_BG),
           "2": makeMembers(DEFAULT_MEMBERS_PER_BG),
@@ -809,6 +970,7 @@
           viewBg: ["1", "2", "3", "ALL"].includes(p.viewBg) ? p.viewBg : "1",
           portraitOnly: Boolean(p.portraitOnly),
           editMode: Boolean(p.editMode),
+          finalView: Boolean(p.finalView),
           bgs: {
             "1": Array.isArray(p.bgs && p.bgs["1"]) ? p.bgs["1"] : makeMembers(DEFAULT_MEMBERS_PER_BG),
             "2": Array.isArray(p.bgs && p.bgs["2"]) ? p.bgs["2"] : makeMembers(DEFAULT_MEMBERS_PER_BG),
@@ -846,12 +1008,18 @@
         .replace(/"/g, "&quot;");
     }
 
-    function initials(name) {
-      const clean = String(name || "").replace(/[^a-zA-Z0-9 ]/g, " ").trim();
-      const parts = clean.split(/\s+/).filter(Boolean);
-      if (parts.length === 0) return "?";
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[1][0]).toUpperCase();
+    function getUsedChampionsInBg(bgId, excludeMemberId, excludeSlotIndex) {
+      const used = new Set();
+      const members = state.bgs[bgId] || [];
+      members.forEach((m) => {
+        (m.slots || []).forEach((sl, idx) => {
+          if (m.id === excludeMemberId && idx === excludeSlotIndex) return;
+          if (sl && sl.champ && sl.champ.trim()) {
+            used.add(norm(sl.champ));
+          }
+        });
+      });
+      return used;
     }
 
     function computeStats(members) {
@@ -868,7 +1036,9 @@
       });
       const unique = counts.size;
       const total = members.length * SLOTS_PER_MEMBER;
-      return { counts, unique, total, placed };
+      let dups = 0;
+      counts.forEach((v) => { if (v > 1) dups += v - 1; });
+      return { counts, unique, total, placed, dups };
     }
 
     function renderRosterCard(bgId, members) {
@@ -904,7 +1074,7 @@
           '<span class="member-title">' + esc(member.name) + "</span>";
         mHead.appendChild(left);
 
-        if (state.editMode) {
+        if (state.editMode && !state.finalView) {
           const ctrls = document.createElement("div");
           ctrls.className = "member-controls";
 
@@ -940,24 +1110,27 @@
           const hasChamp = Boolean(slot.champ && slot.champ.trim());
           const isDup = hasChamp && (counts.get(norm(slot.champ)) || 0) > 1;
           const resolvedCls = slot.cls || CHAMP_CLASS_MAP.get(norm(slot.champ)) || "";
+          const clsStyle = resolvedCls ? " cls-" + resolvedCls : "";
 
           const tile = document.createElement("div");
-          tile.className = "champ-tile" + (hasChamp ? " filled" : "") + (isDup ? " dup" : "");
-          tile.addEventListener("click", () => openSlotModal(bgId, member.id, sIdx, { champ: slot.champ, cls: resolvedCls }));
+          tile.className =
+            "champ-tile" +
+            (hasChamp ? " filled" : "") +
+            (hasChamp && resolvedCls ? clsStyle : "") +
+            (isDup ? " dup" : "");
+
+          if (!state.finalView) {
+            tile.addEventListener("click", () => openSlotModal(bgId, member.id, sIdx, { champ: slot.champ, cls: resolvedCls }));
+          }
 
           if (!hasChamp) {
             tile.innerHTML = '<span class="empty-dash">-</span>';
           } else {
-            const clsTag = resolvedCls ? resolvedCls.slice(0, 3).toUpperCase() : "";
-            const clsStyle = resolvedCls ? " cls-" + resolvedCls : "";
-            tile.innerHTML =
-              '<div class="portrait' + clsStyle + '">' +
-                '<span class="portrait-init">' + esc(initials(slot.champ)) + "</span>" +
-                (clsTag ? '<span class="portrait-cls">' + esc(clsTag) + "</span>" : "") +
-              "</div>" +
-              (state.portraitOnly ? "" : '<div class="tile-name">' + esc(slot.champ) + "</div>");
+            tile.innerHTML = state.portraitOnly
+              ? '<span class="portrait-dot"></span>'
+              : '<div class="tile-name">' + esc(slot.champ) + "</div>";
 
-            if (state.editMode) {
+            if (state.editMode && !state.finalView) {
               const xBtn = document.createElement("button");
               xBtn.className = "clear-x";
               xBtn.type = "button";
@@ -987,6 +1160,10 @@
     }
 
     function render() {
+      document.body.classList.toggle("final-mode", state.finalView);
+      document.getElementById("finalViewBtn").classList.toggle("active", state.finalView);
+      document.getElementById("finalViewBanner").classList.toggle("hidden", !state.finalView);
+
       document.querySelectorAll(".bg-tab").forEach((b) => {
         b.classList.toggle("active", b.dataset.bg === state.viewBg);
       });
@@ -995,17 +1172,34 @@
       document.getElementById("portraitOnlyBtn").classList.toggle("active", state.portraitOnly);
 
       const editBtn = document.getElementById("editToggleBtn");
+      editBtn.classList.toggle("hidden", state.finalView);
       editBtn.textContent = state.editMode ? "Done / Edit" : "Edit";
       editBtn.classList.toggle("btn-primary", !state.editMode);
       editBtn.classList.toggle("btn", state.editMode);
 
-      const showEditBar = state.editMode && state.viewBg !== "ALL";
+      const showEditBar = !state.finalView && state.editMode && state.viewBg !== "ALL";
       document.getElementById("editBar").classList.toggle("hidden", !showEditBar);
+
+      const bgsToShow = state.viewBg === "ALL" ? ["1", "2", "3"] : [state.viewBg];
+
+      if (state.finalView) {
+        let sumUnique = 0;
+        let sumTotal = 0;
+        let sumPlaced = 0;
+        let sumDups = 0;
+        bgsToShow.forEach((id) => {
+          const st = computeStats(state.bgs[id] || []);
+          sumUnique += st.unique;
+          sumTotal += st.total;
+          sumPlaced += st.placed;
+          sumDups += st.dups;
+        });
+        document.getElementById("finalSummaryText").textContent =
+          "Diversity: " + sumUnique + " / " + sumTotal + " · Placed: " + sumPlaced + " · Duplicates: " + sumDups;
+      }
 
       const container = document.getElementById("rostersContainer");
       container.innerHTML = "";
-
-      const bgsToShow = state.viewBg === "ALL" ? ["1", "2", "3"] : [state.viewBg];
       bgsToShow.forEach((id) => {
         container.appendChild(renderRosterCard(id, state.bgs[id] || []));
       });
@@ -1047,6 +1241,19 @@
         document.body.removeChild(ta);
         showToast("Copied roster text");
       }
+    });
+
+    document.getElementById("finalViewBtn").addEventListener("click", () => {
+      state.finalView = !state.finalView;
+      if (state.finalView) state.editMode = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("exitFinalViewBtn").addEventListener("click", () => {
+      state.finalView = false;
+      saveState();
+      render();
     });
 
     document.querySelectorAll(".bg-tab").forEach((b) => {
@@ -1124,9 +1331,19 @@
 
     function updateSuggestions() {
       const q = norm(champInput.value);
-      const matched = q
-        ? CHAMPIONS.filter(([name]) => norm(name).includes(q)).slice(0, 12)
-        : CHAMPIONS.slice(0, 10);
+      const selectedClass = classSelect.value;
+      const usedSet = activeSlot
+        ? getUsedChampionsInBg(activeSlot.bgId, activeSlot.memberId, activeSlot.slotIndex)
+        : new Set();
+
+      const filtered = CHAMPIONS.filter(([name, cls]) => {
+        if (usedSet.has(norm(name))) return false;
+        const matchesClass = !selectedClass || cls === selectedClass;
+        const matchesQuery = !q || norm(name).includes(q);
+        return matchesClass && matchesQuery;
+      });
+
+      const matched = filtered.slice(0, 15);
 
       if (matched.length === 0) {
         suggestBox.classList.add("hidden");
@@ -1160,6 +1377,14 @@
 
     champInput.addEventListener("focus", updateSuggestions);
 
+    classSelect.addEventListener("change", () => {
+      const currentCls = CHAMP_CLASS_MAP.get(norm(champInput.value));
+      if (classSelect.value && currentCls && currentCls !== classSelect.value) {
+        champInput.value = "";
+      }
+      updateSuggestions();
+    });
+
     function openSlotModal(bgId, memberId, slotIndex, slotData) {
       activeSlot = { bgId, memberId, slotIndex };
       document.getElementById("slotModalTitle").textContent = "Slot " + (slotIndex + 1) + " Defender";
@@ -1183,6 +1408,11 @@
       if (!activeSlot) return;
       const champ = champInput.value.trim();
       if (!champ) return;
+      const usedSet = getUsedChampionsInBg(activeSlot.bgId, activeSlot.memberId, activeSlot.slotIndex);
+      if (usedSet.has(norm(champ))) {
+        showToast("Already placed in this Battle Group");
+        return;
+      }
       const cls = classSelect.value || CHAMP_CLASS_MAP.get(norm(champ)) || "";
       const { bgId, memberId, slotIndex } = activeSlot;
       const target = (state.bgs[bgId] || []).find((x) => x.id === memberId);
