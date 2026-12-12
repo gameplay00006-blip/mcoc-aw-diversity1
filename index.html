@@ -35,7 +35,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font-family: inherit;
       color: inherit;
     }
@@ -539,7 +539,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -547,16 +547,25 @@
     }
 
     .modal-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; }
+    .modal-help { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
     .field { margin-bottom: 12px; position: relative; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
 
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%;
       background: #070c17;
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 9px 10px;
-      font-size: 14px;
+      font-size: 13px;
+    }
+
+    .field textarea {
+      min-height: 155px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
     }
 
     .suggest-list {
@@ -596,6 +605,7 @@
     .modal-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 12px;
     }
@@ -628,6 +638,8 @@
       </div>
 
       <div class="action-row">
+        <button id="addMemberBtn" class="btn" type="button">+ Add Member</button>
+        <button id="notepadBtn" class="btn" type="button">Notepad</button>
         <button id="copyTextBtn" class="btn" type="button">Copy Text</button>
         <button id="editToggleBtn" class="btn btn-primary" type="button">Edit</button>
       </div>
@@ -635,7 +647,6 @@
 
     <div id="editBar" class="mode-row hidden">
       <div class="action-row">
-        <button id="addMemberBtn" class="btn btn-primary btn-sm" type="button">+ Add Member</button>
         <button id="clearBgBtn" class="btn btn-danger btn-sm" type="button">Clear BG</button>
       </div>
     </div>
@@ -644,6 +655,22 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
+
+  <div id="notepadModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">Notepad Save &amp; Fetch</h3>
+      <p class="modal-help">Save the backup text below into your note app on any device, then paste it back here later to fetch your roster.</p>
+      <div class="field">
+        <label for="notepadTextarea">Roster Backup Text</label>
+        <textarea id="notepadTextarea" spellcheck="false" placeholder="Paste saved roster backup text here to fetch..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="copyBackupBtn" class="btn" type="button">Copy Backup</button>
+        <button id="loadBackupBtn" class="btn btn-primary" type="button">Fetch / Load</button>
+        <button id="closeNotepadBtn" class="btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="memberModal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -683,6 +710,7 @@
           </select>
         </div>
         <div class="modal-actions">
+          <button id="removeSlotBtn" class="btn btn-danger hidden" type="button" style="margin-right:auto;">Remove / Clear Slot</button>
           <button id="cancelSlotBtn" class="btn" type="button">Cancel</button>
           <button class="btn btn-primary" type="submit">Save</button>
         </div>
@@ -694,13 +722,17 @@
     const CHAMPIONS = [
       ["Abomination", "Science"],
       ["Abomination (Immortal)", "Science"],
+      ["Absorbing Man", "Mystic"],
+      ["Adam Warlock", "Cosmic"],
       ["Aegon", "Skill"],
+      ["Agent Venom", "Skill"],
       ["Air-Walker", "Cosmic"],
       ["America Chavez", "Mystic"],
       ["Angela", "Cosmic"],
       ["Annihilus", "Cosmic"],
       ["Ant-Man", "Science"],
       ["Ant-Man (Future)", "Tech"],
+      ["Anti-Venom", "Science"],
       ["Apocalypse", "Mutant"],
       ["Arcade", "Tech"],
       ["Archangel", "Mutant"],
@@ -708,6 +740,7 @@
       ["Attuma", "Skill"],
       ["Baron Zemo", "Skill"],
       ["Bastion", "Tech"],
+      ["Beast", "Mutant"],
       ["Beta Ray Bill", "Cosmic"],
       ["Bishop", "Mutant"],
       ["Black Bolt", "Cosmic"],
@@ -719,41 +752,49 @@
       ["Black Widow (Deadly Origin)", "Skill"],
       ["Blade", "Skill"],
       ["Blastaar", "Cosmic"],
-      ["Mojo", "Mystic"],
       ["Bullseye", "Skill"],
       ["Cable", "Mutant"],
       ["Captain America", "Science"],
       ["Captain America (Infinity War)", "Science"],
       ["Captain America (Sam Wilson)", "Tech"],
       ["Captain America (WWII)", "Science"],
-      ["Captain Britain", "Mystic"],
+      ["Captain Britain", "Mutant"],
       ["Captain Marvel", "Cosmic"],
       ["Captain Marvel (Classic)", "Cosmic"],
       ["Carnage", "Cosmic"],
+      ["Cassie Lang", "Science"],
       ["Chee'ilth", "Skill"],
       ["Civil Warrior", "Tech"],
       ["Colossus", "Mutant"],
+      ["Corvus Glaive", "Cosmic"],
+      ["Cosmic Ghost Rider", "Cosmic"],
       ["Count Nefaria", "Science"],
       ["Crossbones", "Skill"],
       ["Cull Obsidian", "Cosmic"],
       ["Cyclops (Blue Team)", "Mutant"],
       ["Cyclops (New Xavier School)", "Mutant"],
+      ["Dani Moonstar", "Mutant"],
+      ["Daredevil (Classic)", "Skill"],
       ["Daredevil (Hell's Kitchen)", "Skill"],
       ["Darkhawk", "Tech"],
       ["Deadpool", "Mutant"],
       ["Deadpool (X-Force)", "Mutant"],
-      ["Deadpoolpool", "Mutant"],
       ["Deathless Guillotine", "Mystic"],
       ["Deathless King Groot", "Cosmic"],
       ["Deathless She-Hulk", "Science"],
+      ["Deathless Thanos", "Cosmic"],
       ["Deathless Vision", "Tech"],
+      ["Destroyer", "Mystic"],
+      ["Diablo", "Mystic"],
       ["Doctor Doom", "Mystic"],
       ["Doctor Octopus", "Tech"],
       ["Doctor Strange", "Mystic"],
       ["Doctor Voodoo", "Mystic"],
       ["Domino", "Mutant"],
       ["Dormammu", "Mystic"],
+      ["Dragon Man", "Mystic"],
       ["Drax", "Cosmic"],
+      ["Dust", "Mutant"],
       ["Ebony Maw", "Mystic"],
       ["Electro", "Science"],
       ["Elektra", "Skill"],
@@ -761,15 +802,19 @@
       ["Emma Frost", "Mutant"],
       ["Enchantress", "Mystic"],
       ["Falcon", "Skill"],
-      ["Fantman", "Tech"],
+      ["Falcon (Joaquin Torres)", "Skill"],
+      ["Galan", "Cosmic"],
       ["Gambit", "Mutant"],
-      ["Gargoyle", "Mystic"],
+      ["Gamora", "Cosmic"],
+      ["Gentle", "Mutant"],
       ["Ghost", "Tech"],
       ["Ghost Rider", "Mystic"],
       ["Gladiator", "Cosmic"],
+      ["Goldpool", "Mutant"],
       ["Gorr", "Cosmic"],
       ["Green Goblin", "Tech"],
       ["Groot", "Cosmic"],
+      ["Guardian", "Tech"],
       ["Guillotine", "Mystic"],
       ["Guillotine 2099", "Tech"],
       ["Gwenpool", "Skill"],
@@ -779,151 +824,199 @@
       ["Hela", "Cosmic"],
       ["Hercules", "Cosmic"],
       ["Hit-Monkey", "Skill"],
+      ["Hood", "Mystic"],
       ["Howard the Duck", "Tech"],
       ["Hulk", "Science"],
       ["Hulk (Classic)", "Science"],
       ["Hulk (Immortal)", "Science"],
       ["Hulk (Ragnarok)", "Science"],
       ["Hulkbuster", "Tech"],
+      ["Hulkling", "Cosmic"],
       ["Human Torch", "Science"],
       ["Hyperion", "Cosmic"],
       ["Iceman", "Mutant"],
       ["Ikaris", "Cosmic"],
+      ["Infamous Iron Man", "Tech"],
       ["Invisible Woman", "Science"],
-      ["Iron Doom", "Mystic"],
-      ["Iron Heart", "Tech"],
+      ["Iron Fist", "Mystic"],
+      ["Iron Fist (Immortal)", "Mystic"],
       ["Iron Man", "Tech"],
       ["Iron Man (Infinity War)", "Tech"],
       ["Iron Patriot", "Tech"],
+      ["Ironheart", "Tech"],
+      ["Isophyne", "Mystic"],
       ["Jabari Panther", "Skill"],
+      ["Jack O'Lantern", "Tech"],
+      ["Jessica Jones", "Science"],
+      ["Joe Fixit", "Science"],
+      ["Jubilee", "Mutant"],
       ["Juggernaut", "Mystic"],
       ["Kang", "Tech"],
-      ["Karma", "Mystic"],
+      ["Karnak", "Skill"],
       ["Kate Bishop", "Skill"],
-      ["Kazar", "Science"],
       ["Killmonger", "Skill"],
+      ["Kindred", "Mystic"],
       ["King Groot", "Cosmic"],
       ["Kingpin", "Skill"],
+      ["Kitty Pryde", "Mutant"],
+      ["Knull", "Cosmic"],
       ["Korg", "Skill"],
       ["Kraven", "Skill"],
-      ["Knull", "Cosmic"],
       ["Kushala", "Mystic"],
       ["Lady Deathstrike", "Tech"],
+      ["Leader", "Science"],
       ["Loki", "Mystic"],
       ["Longshot", "Mystic"],
       ["Luke Cage", "Science"],
+      ["Lumatrix", "Skill"],
+      ["Maestro", "Cosmic"],
+      ["Magik", "Mystic"],
       ["Magneto", "Mutant"],
       ["Magneto (House of X)", "Mutant"],
-      ["Magik", "Mystic"],
       ["Man-Thing", "Mystic"],
-      ["Mantis", "Science"],
+      ["Mangog", "Mystic"],
+      ["Mantis", "Skill"],
       ["Masacre", "Skill"],
       ["Medusa", "Cosmic"],
       ["Mephisto", "Mystic"],
       ["Mister Fantastic", "Science"],
       ["Mister Negative", "Science"],
       ["Mister Sinister", "Mutant"],
-      ["Modok", "Science"],
+      ["Misty Knight", "Skill"],
+      ["MODOK", "Science"],
+      ["Mojo", "Mystic"],
       ["Mole Man", "Skill"],
-      ["Moon Dragon", "Cosmic"],
       ["Moon Knight", "Skill"],
+      ["Moondragon", "Skill"],
+      ["Morbius", "Science"],
+      ["Mordo", "Mystic"],
       ["Morningstar", "Mystic"],
       ["Ms. Marvel", "Cosmic"],
       ["Ms. Marvel (Kamala Khan)", "Cosmic"],
       ["Mysterio", "Tech"],
       ["Namor", "Mutant"],
       ["Nebula", "Tech"],
+      ["Negasonic Teenage Warhead", "Mutant"],
       ["Nick Fury", "Skill"],
-      ["Nightcrawler", "Mutant"],
       ["Night Thrasher", "Skill"],
+      ["Nightcrawler", "Mutant"],
       ["Nimrod", "Tech"],
+      ["Northstar", "Mutant"],
       ["Nova", "Cosmic"],
       ["Odin", "Cosmic"],
+      ["Okoye", "Skill"],
+      ["Old Man Logan", "Mutant"],
       ["Omega Red", "Mutant"],
       ["Omega Sentinel", "Tech"],
       ["Onslaught", "Mutant"],
       ["Overseer", "Science"],
+      ["Patriot", "Skill"],
       ["Peni Parker", "Tech"],
-      ["Photon", "Science"],
       ["Phoenix", "Cosmic"],
+      ["Photon", "Science"],
       ["Platinumpool", "Mutant"],
+      ["Professor X", "Mutant"],
       ["Proxima Midnight", "Cosmic"],
       ["Psycho-Man", "Tech"],
       ["Punisher", "Skill"],
       ["Punisher 2099", "Tech"],
+      ["Purgatory", "Mystic"],
       ["Quake", "Science"],
       ["Quicksilver", "Science"],
+      ["Red Goblin", "Cosmic"],
       ["Red Guardian", "Science"],
       ["Red Hulk", "Science"],
       ["Red Skull", "Tech"],
-      ["Rhino", "Skill"],
+      ["Rhino", "Science"],
       ["Rintrah", "Mystic"],
       ["Rocket Raccoon", "Tech"],
       ["Rogue", "Mutant"],
+      ["Ronan", "Cosmic"],
       ["Ronin", "Skill"],
       ["Sabretooth", "Mutant"],
       ["Sandman", "Science"],
       ["Sasquatch", "Mystic"],
       ["Sauron", "Mutant"],
+      ["Scarlet Witch", "Mystic"],
+      ["Scarlet Witch (Classic)", "Mystic"],
       ["Scorpion", "Science"],
+      ["Scream", "Cosmic"],
+      ["Sentinel", "Tech"],
       ["Sentry", "Science"],
       ["Serpent", "Cosmic"],
+      ["Sersi", "Cosmic"],
       ["Shang-Chi", "Skill"],
+      ["Shathra", "Mystic"],
       ["She-Hulk", "Science"],
       ["Shocker", "Tech"],
       ["Shuri", "Tech"],
-      ["Silver Centurion", "Tech"],
-      ["Silver Samurai", "Mutant"],
       ["Silk", "Science"],
-      ["Sersi", "Cosmic"],
+      ["Silver Centurion", "Tech"],
+      ["Silver Sable", "Skill"],
+      ["Silver Samurai", "Mutant"],
+      ["Silver Surfer", "Cosmic"],
+      ["Sorcerer Supreme", "Mystic"],
+      ["Spider-Gwen", "Science"],
       ["Spider-Ham", "Science"],
       ["Spider-Man", "Science"],
       ["Spider-Man (Classic)", "Science"],
       ["Spider-Man (Miles Morales)", "Science"],
+      ["Spider-Man (Pavitr Prabhakar)", "Mystic"],
       ["Spider-Man (Stark Enhanced)", "Tech"],
       ["Spider-Man (Stealth Suit)", "Skill"],
       ["Spider-Man (Supreme)", "Mystic"],
+      ["Spider-Man 2099", "Science"],
       ["Spider-Punk", "Science"],
       ["Spider-Woman", "Science"],
-      ["Spiral", "Mutant"],
+      ["Spiral", "Mystic"],
+      ["Spot", "Science"],
       ["Squirrel Girl", "Skill"],
       ["Star-Lord", "Tech"],
       ["Storm", "Mutant"],
       ["Storm (Pyramid X)", "Mutant"],
       ["Stryfe", "Mutant"],
       ["Sunspot", "Mutant"],
-      ["Superior Iron Man", "Cosmic"],
       ["Super-Skrull", "Cosmic"],
+      ["Superior Iron Man", "Cosmic"],
+      ["Symbiote Supreme", "Mystic"],
       ["Taskmaster", "Skill"],
       ["Terrax", "Cosmic"],
+      ["Thanos", "Cosmic"],
+      ["The Champion", "Cosmic"],
       ["Thing", "Science"],
       ["Thor", "Cosmic"],
       ["Thor (Jane Foster)", "Mystic"],
-      ["Thor (Ragnarok)", "Cosmic"],
+      ["Thor (Ragnarok)", "Skill"],
       ["Tigra", "Mystic"],
-      ["Tinkerer", "Tech"],
       ["Titania", "Science"],
       ["Toad", "Mutant"],
       ["Ultron", "Tech"],
       ["Ultron (Classic)", "Tech"],
       ["Unstoppable Colossus", "Mystic"],
-      ["Valkyrie", "Cosmic"],
+      ["Valkyrie", "Skill"],
       ["Venom", "Cosmic"],
-      ["Venompool", "Cosmic"],
       ["Venom the Duck", "Cosmic"],
+      ["Venompool", "Cosmic"],
       ["Vision", "Tech"],
+      ["Vision (Aarkus)", "Cosmic"],
       ["Vision (Age of Ultron)", "Tech"],
+      ["Viv Vision", "Tech"],
       ["Void", "Science"],
+      ["Vox", "Cosmic"],
       ["Vulture", "Tech"],
+      ["War Machine", "Tech"],
       ["Warlock", "Tech"],
       ["Wasp", "Science"],
-      ["White Tiger", "Skill"],
+      ["Weapon X", "Mutant"],
+      ["Werewolf By Night", "Mystic"],
+      ["White Tiger", "Mystic"],
       ["Wiccan", "Mystic"],
       ["Winter Soldier", "Skill"],
       ["Wolverine", "Mutant"],
       ["Wolverine (Weapon X)", "Mutant"],
       ["Wong", "Mystic"],
       ["X-23", "Mutant"],
+      ["Yellowjacket", "Science"],
       ["Yondu", "Tech"]
     ];
 
@@ -932,6 +1025,7 @@
     );
 
     const STORAGE_KEY = "mcoc_aw_diversity_roster_v2";
+    const BACKUP_PREFIX = "MCOC_AW_DIVERSITY_V2:";
     const SLOTS_PER_MEMBER = 5;
     const DEFAULT_MEMBERS_PER_BG = 10;
 
@@ -961,6 +1055,25 @@
     let editingMember = null;
     let activeSlot = null;
 
+    function normalizeBgMembers(rawMembers) {
+      if (!Array.isArray(rawMembers) || rawMembers.length === 0) {
+        return makeMembers(DEFAULT_MEMBERS_PER_BG);
+      }
+      return rawMembers.map((m, i) => {
+        const slots = Array.from({ length: SLOTS_PER_MEMBER }, (_, idx) => {
+          const s = m && Array.isArray(m.slots) ? m.slots[idx] : null;
+          const champ = s && typeof s.champ === "string" ? s.champ.trim() : "";
+          const cls = CHAMP_CLASS_MAP.get(champ.toLowerCase()) || (s && typeof s.cls === "string" ? s.cls : "") || "";
+          return { champ, cls };
+        });
+        return {
+          id: (m && typeof m.id === "string" && m.id) || ("m_" + (i + 1) + "_" + Math.random().toString(36).slice(2, 6)),
+          name: (m && typeof m.name === "string" && m.name.trim()) || ("Member " + (i + 1)),
+          slots
+        };
+      });
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -972,9 +1085,9 @@
           editMode: Boolean(p.editMode),
           finalView: Boolean(p.finalView),
           bgs: {
-            "1": Array.isArray(p.bgs && p.bgs["1"]) ? p.bgs["1"] : makeMembers(DEFAULT_MEMBERS_PER_BG),
-            "2": Array.isArray(p.bgs && p.bgs["2"]) ? p.bgs["2"] : makeMembers(DEFAULT_MEMBERS_PER_BG),
-            "3": Array.isArray(p.bgs && p.bgs["3"]) ? p.bgs["3"] : makeMembers(DEFAULT_MEMBERS_PER_BG)
+            "1": normalizeBgMembers(p.bgs && p.bgs["1"]),
+            "2": normalizeBgMembers(p.bgs && p.bgs["2"]),
+            "3": normalizeBgMembers(p.bgs && p.bgs["3"])
           }
         };
       } catch (_) {
@@ -1109,7 +1222,7 @@
         slots.forEach((slot, sIdx) => {
           const hasChamp = Boolean(slot.champ && slot.champ.trim());
           const isDup = hasChamp && (counts.get(norm(slot.champ)) || 0) > 1;
-          const resolvedCls = slot.cls || CHAMP_CLASS_MAP.get(norm(slot.champ)) || "";
+          const resolvedCls = CHAMP_CLASS_MAP.get(norm(slot.champ)) || slot.cls || "";
           const clsStyle = resolvedCls ? " cls-" + resolvedCls : "";
 
           const tile = document.createElement("div");
@@ -1171,6 +1284,9 @@
       document.getElementById("portraitNameBtn").classList.toggle("active", !state.portraitOnly);
       document.getElementById("portraitOnlyBtn").classList.toggle("active", state.portraitOnly);
 
+      const addBtn = document.getElementById("addMemberBtn");
+      addBtn.classList.toggle("hidden", state.finalView || state.viewBg === "ALL");
+
       const editBtn = document.getElementById("editToggleBtn");
       editBtn.classList.toggle("hidden", state.finalView);
       editBtn.textContent = state.editMode ? "Done / Edit" : "Edit";
@@ -1205,6 +1321,86 @@
       });
     }
 
+    function buildNotepadBackup() {
+      const payload = {
+        bgs: {
+          "1": normalizeBgMembers(state.bgs["1"]),
+          "2": normalizeBgMembers(state.bgs["2"]),
+          "3": normalizeBgMembers(state.bgs["3"])
+        }
+      };
+      return BACKUP_PREFIX + JSON.stringify(payload);
+    }
+
+    function parseNotepadBackup(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) {
+        throw new Error("Paste your saved backup text first.");
+      }
+      const jsonPart = trimmed.startsWith(BACKUP_PREFIX)
+        ? trimmed.slice(BACKUP_PREFIX.length).trim()
+        : trimmed;
+      const parsed = JSON.parse(jsonPart);
+      if (!parsed || typeof parsed !== "object" || !parsed.bgs || typeof parsed.bgs !== "object") {
+        throw new Error("Unrecognized backup format.");
+      }
+      return {
+        "1": normalizeBgMembers(parsed.bgs["1"]),
+        "2": normalizeBgMembers(parsed.bgs["2"]),
+        "3": normalizeBgMembers(parsed.bgs["3"])
+      };
+    }
+
+    async function copyString(txt, label) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(label || "Copied");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(label || "Copied");
+      }
+    }
+
+    const notepadModal = document.getElementById("notepadModal");
+    const notepadTextarea = document.getElementById("notepadTextarea");
+
+    function openNotepadModal() {
+      notepadTextarea.value = buildNotepadBackup();
+      notepadModal.classList.remove("hidden");
+      setTimeout(() => notepadTextarea.focus(), 20);
+    }
+
+    function closeNotepadModal() {
+      notepadModal.classList.add("hidden");
+    }
+
+    document.getElementById("notepadBtn").addEventListener("click", openNotepadModal);
+    document.getElementById("closeNotepadBtn").addEventListener("click", closeNotepadModal);
+
+    document.getElementById("copyBackupBtn").addEventListener("click", async () => {
+      const backupText = buildNotepadBackup();
+      notepadTextarea.value = backupText;
+      await copyString(backupText, "Copied notepad backup");
+    });
+
+    document.getElementById("loadBackupBtn").addEventListener("click", () => {
+      try {
+        const restoredBgs = parseNotepadBackup(notepadTextarea.value);
+        state.bgs = restoredBgs;
+        saveState();
+        render();
+        closeNotepadModal();
+        showToast("Fetched roster from notepad");
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Invalid backup text");
+      }
+    });
+
     function buildCopyText() {
       const bgsToCopy = state.viewBg === "ALL" ? ["1", "2", "3"] : [state.viewBg];
       const lines = [];
@@ -1217,7 +1413,7 @@
             .slice(0, SLOTS_PER_MEMBER)
             .map((s) => {
               if (!s || !s.champ || !s.champ.trim()) return "-";
-              const c = s.cls || CHAMP_CLASS_MAP.get(norm(s.champ)) || "";
+              const c = CHAMP_CLASS_MAP.get(norm(s.champ)) || s.cls || "";
               return s.champ.trim() + (c ? " (" + c + ")" : "");
             });
           lines.push((idx + 1) + ". " + m.name + ": " + champs.join(" | "));
@@ -1228,19 +1424,7 @@
     }
 
     document.getElementById("copyTextBtn").addEventListener("click", async () => {
-      const txt = buildCopyText();
-      try {
-        await navigator.clipboard.writeText(txt);
-        showToast("Copied roster text");
-      } catch (_) {
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Copied roster text");
-      }
+      await copyString(buildCopyText(), "Copied roster text");
     });
 
     document.getElementById("finalViewBtn").addEventListener("click", () => {
@@ -1328,6 +1512,7 @@
     const champInput = document.getElementById("champNameInput");
     const classSelect = document.getElementById("champClassSelect");
     const suggestBox = document.getElementById("champSuggestions");
+    const removeSlotBtn = document.getElementById("removeSlotBtn");
 
     function updateSuggestions() {
       const q = norm(champInput.value);
@@ -1387,9 +1572,11 @@
 
     function openSlotModal(bgId, memberId, slotIndex, slotData) {
       activeSlot = { bgId, memberId, slotIndex };
+      const existingChamp = (slotData && slotData.champ) ? slotData.champ.trim() : "";
       document.getElementById("slotModalTitle").textContent = "Slot " + (slotIndex + 1) + " Defender";
-      champInput.value = (slotData && slotData.champ) || "";
-      classSelect.value = (slotData && slotData.cls) || CHAMP_CLASS_MAP.get(norm(champInput.value)) || "";
+      champInput.value = existingChamp;
+      classSelect.value = CHAMP_CLASS_MAP.get(norm(existingChamp)) || (slotData && slotData.cls) || "";
+      removeSlotBtn.classList.toggle("hidden", !existingChamp);
       document.getElementById("slotModal").classList.remove("hidden");
       updateSuggestions();
       setTimeout(() => champInput.focus(), 20);
@@ -1400,6 +1587,22 @@
       suggestBox.classList.add("hidden");
       document.getElementById("slotModal").classList.add("hidden");
     }
+
+    removeSlotBtn.addEventListener("click", () => {
+      if (!activeSlot) return;
+      const { bgId, memberId, slotIndex } = activeSlot;
+      const target = (state.bgs[bgId] || []).find((x) => x.id === memberId);
+      if (target) {
+        if (!Array.isArray(target.slots)) {
+          target.slots = Array.from({ length: SLOTS_PER_MEMBER }, () => ({ champ: "", cls: "" }));
+        }
+        target.slots[slotIndex] = { champ: "", cls: "" };
+        saveState();
+        render();
+        showToast("Cleared slot " + (slotIndex + 1));
+      }
+      closeSlotModal();
+    });
 
     document.getElementById("cancelSlotBtn").addEventListener("click", closeSlotModal);
 
@@ -1413,7 +1616,7 @@
         showToast("Already placed in this Battle Group");
         return;
       }
-      const cls = classSelect.value || CHAMP_CLASS_MAP.get(norm(champ)) || "";
+      const cls = CHAMP_CLASS_MAP.get(norm(champ)) || classSelect.value || "";
       const { bgId, memberId, slotIndex } = activeSlot;
       const target = (state.bgs[bgId] || []).find((x) => x.id === memberId);
       if (target) {
