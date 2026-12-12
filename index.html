@@ -211,8 +211,6 @@
       color: var(--green);
     }
 
-    .diversity-readout.warn { color: var(--red); }
-
     .member-rows {
       display: flex;
       flex-direction: column;
@@ -388,7 +386,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -396,7 +394,7 @@
     }
 
     .modal-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; }
-    .field { margin-bottom: 12px; }
+    .field { margin-bottom: 12px; position: relative; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
 
     .field input, .field select {
@@ -406,6 +404,40 @@
       border-radius: 9px;
       padding: 9px 10px;
       font-size: 14px;
+    }
+
+    .suggest-list {
+      margin-top: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      background: #070c17;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .suggest-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #131d32;
+      background: transparent;
+      padding: 8px 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover, .suggest-item:active { background: #141e33; }
+
+    .suggest-cls {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
     }
 
     .modal-actions {
@@ -473,8 +505,9 @@
       <h3 id="slotModalTitle" class="modal-title">Defender Slot</h3>
       <form id="slotForm">
         <div class="field">
-          <label for="champNameInput">Champion</label>
-          <input id="champNameInput" type="text" required placeholder="e.g. Abomination (Immortal)" />
+          <label for="champNameInput">Champion (type to search list)</label>
+          <input id="champNameInput" type="text" required autocomplete="off" placeholder="Type champion name, e.g. Abomination..." />
+          <div id="champSuggestions" class="suggest-list hidden"></div>
         </div>
         <div class="field">
           <label for="champClassSelect">Class</label>
@@ -497,6 +530,247 @@
   </div>
 
   <script>
+    const CHAMPIONS = [
+      ["Abomination", "Science"],
+      ["Abomination (Immortal)", "Science"],
+      ["Aegon", "Skill"],
+      ["Air-Walker", "Cosmic"],
+      ["America Chavez", "Mystic"],
+      ["Angela", "Cosmic"],
+      ["Annihilus", "Cosmic"],
+      ["Ant-Man", "Science"],
+      ["Ant-Man (Future)", "Tech"],
+      ["Apocalypse", "Mutant"],
+      ["Arcade", "Tech"],
+      ["Archangel", "Mutant"],
+      ["Arnim Zola", "Tech"],
+      ["Attuma", "Skill"],
+      ["Awakened" , ""],
+      ["Baron Zemo", "Skill"],
+      ["Bastion", "Tech"],
+      ["Beta Ray Bill", "Cosmic"],
+      ["Bishop", "Mutant"],
+      ["Black Bolt", "Cosmic"],
+      ["Black Cat", "Skill"],
+      ["Black Panther", "Skill"],
+      ["Black Panther (Civil War)", "Skill"],
+      ["Black Widow", "Skill"],
+      ["Black Widow (Claire Voyant)", "Mystic"],
+      ["Black Widow (Deadly Origin)", "Skill"],
+      ["Blade", "Skill"],
+      ["Blastaar", "Cosmic"],
+      ["Mojo", "Mystic"],
+      ["Bullseye", "Skill"],
+      ["Cable", "Mutant"],
+      ["Captain America", "Science"],
+      ["Captain America (Infinity War)", "Science"],
+      ["Captain America (Sam Wilson)", "Tech"],
+      ["Captain America (WWII)", "Science"],
+      ["Captain Britain", "Mystic"],
+      ["Captain Marvel", "Cosmic"],
+      ["Captain Marvel (Classic)", "Cosmic"],
+      ["Carnage", "Cosmic"],
+      ["Chee'ilth", "Skill"],
+      ["Civil Warrior", "Tech"],
+      ["Colossus", "Mutant"],
+      ["Count Nefaria", "Science"],
+      ["Crossbones", "Skill"],
+      ["Cull Obsidian", "Cosmic"],
+      ["Cyclops (Blue Team)", "Mutant"],
+      ["Cyclops (New Xavier School)", "Mutant"],
+      ["Daredevil (Hell's Kitchen)", "Skill"],
+      ["Darkhawk", "Tech"],
+      ["Deadpool", "Mutant"],
+      ["Deadpool (X-Force)", "Mutant"],
+      ["Deadpoolpool", "Mutant"],
+      ["Deathless Guillotine", "Mystic"],
+      ["Deathless King Groot", "Cosmic"],
+      ["Deathless She-Hulk", "Science"],
+      ["Deathless Vision", "Tech"],
+      ["Doctor Doom", "Mystic"],
+      ["Doctor Octopus", "Tech"],
+      ["Doctor Strange", "Mystic"],
+      ["Doctor Voodoo", "Mystic"],
+      ["Domino", "Mutant"],
+      ["Dormammu", "Mystic"],
+      ["Drax", "Cosmic"],
+      ["Ebony Maw", "Mystic"],
+      ["Electro", "Science"],
+      ["Elektra", "Skill"],
+      ["Elsa Bloodstone", "Skill"],
+      ["Emma Frost", "Mutant"],
+      ["Enchantress", "Mystic"],
+      ["Falcon", "Skill"],
+      ["Fantman", "Tech"],
+      ["Gambit", "Mutant"],
+      ["Gargoyle", "Mystic"],
+      ["Ghost", "Tech"],
+      ["Ghost Rider", "Mystic"],
+      ["Gladiator", "Cosmic"],
+      ["Gorr", "Cosmic"],
+      ["Green Goblin", "Tech"],
+      ["Groot", "Cosmic"],
+      ["Guillotine", "Mystic"],
+      ["Guillotine 2099", "Tech"],
+      ["Gwenpool", "Skill"],
+      ["Havok", "Mutant"],
+      ["Hawkeye", "Skill"],
+      ["Heimdall", "Cosmic"],
+      ["Hela", "Cosmic"],
+      ["Hercules", "Cosmic"],
+      ["Hit-Monkey", "Skill"],
+      ["Howard the Duck", "Tech"],
+      ["Hulk", "Science"],
+      ["Hulk (Classic)", "Science"],
+      ["Hulk (Immortal)", "Science"],
+      ["Hulk (Ragnarok)", "Science"],
+      ["Hulkbuster", "Tech"],
+      ["Human Torch", "Science"],
+      ["Hyperion", "Cosmic"],
+      ["Iceman", "Mutant"],
+      ["Ikaris", "Cosmic"],
+      ["Invisible Woman", "Science"],
+      ["Iron Doom", "Mystic"],
+      ["Iron Heart", "Tech"],
+      ["Iron Man", "Tech"],
+      ["Iron Man (Infinity War)", "Tech"],
+      ["Iron Patriot", "Tech"],
+      ["Jabari Panther", "Skill"],
+      ["Juggernaut", "Mystic"],
+      ["Kang", "Tech"],
+      ["Karma", "Mystic"],
+      ["Kate Bishop", "Skill"],
+      ["Kazar", "Science"],
+      ["Killmonger", "Skill"],
+      ["King Groot", "Cosmic"],
+      ["Kingpin", "Skill"],
+      ["Korg", "Skill"],
+      ["Kraven", "Skill"],
+      ["Knull", "Cosmic"],
+      ["Kushala", "Mystic"],
+      ["Lady Deathstrike", "Tech"],
+      ["Loki", "Mystic"],
+      ["Longshot", "Mystic"],
+      ["Luke Cage", "Science"],
+      ["Magneto", "Mutant"],
+      ["Magneto (House of X)", "Mutant"],
+      ["Magik", "Mystic"],
+      ["Man-Thing", "Mystic"],
+      ["Mantis", "Science"],
+      ["Masacre", "Skill"],
+      ["Medusa", "Cosmic"],
+      ["Mephisto", "Mystic"],
+      ["Mister Fantastic", "Science"],
+      ["Mister Negative", "Science"],
+      ["Mister Sinister", "Mutant"],
+      ["Modok", "Science"],
+      ["Mole Man", "Skill"],
+      ["Moon Dragon", "Cosmic"],
+      ["Moon Knight", "Skill"],
+      ["Morningstar", "Mystic"],
+      ["Ms. Marvel", "Cosmic"],
+      ["Ms. Marvel (Kamala Khan)", "Cosmic"],
+      ["Mysterio", "Tech"],
+      ["Namor", "Mutant"],
+      ["Nebula", "Tech"],
+      ["Nick Fury", "Skill"],
+      ["Nightcrawler", "Mutant"],
+      ["Night Thrasher", "Skill"],
+      ["Nimrod", "Tech"],
+      ["Nova", "Cosmic"],
+      ["Odin", "Cosmic"],
+      ["Omega Red", "Mutant"],
+      ["Omega Sentinel", "Tech"],
+      ["Onslaught", "Mutant"],
+      ["Overseer", "Science"],
+      ["Peni Parker", "Tech"],
+      ["Photon", "Science"],
+      ["Phoenix", "Cosmic"],
+      ["Platinumpool", "Mutant"],
+      ["Proxima Midnight", "Cosmic"],
+      ["Psycho-Man", "Tech"],
+      ["Punisher", "Skill"],
+      ["Punisher 2099", "Tech"],
+      ["Quake", "Science"],
+      ["Quicksilver", "Science"],
+      ["Red Guardian", "Science"],
+      ["Red Hulk", "Science"],
+      ["Red Skull", "Tech"],
+      ["Rhino", "Skill"],
+      ["Rintrah", "Mystic"],
+      ["Rocket Raccoon", "Tech"],
+      ["Rogue", "Mutant"],
+      ["Ronin", "Skill"],
+      ["Sabretooth", "Mutant"],
+      ["Sandman", "Science"],
+      ["Sasquatch", "Mystic"],
+      ["Sauron", "Mutant"],
+      ["Scorpion", "Science"],
+      ["Sentry", "Science"],
+      ["Serpent", "Cosmic"],
+      ["Shang-Chi", "Skill"],
+      ["She-Hulk", "Science"],
+      ["Shocker", "Tech"],
+      ["Shuri", "Tech"],
+      ["Silver Centurion", "Tech"],
+      ["Silver Samurai", "Mutant"],
+      ["Silk", "Science"],
+      ["Sersi", "Cosmic"],
+      ["Spider-Ham", "Science"],
+      ["Spider-Man", "Science"],
+      ["Spider-Man (Classic)", "Science"],
+      ["Spider-Man (Miles Morales)", "Science"],
+      ["Spider-Man (Stark Enhanced)", "Tech"],
+      ["Spider-Man (Stealth Suit)", "Skill"],
+      ["Spider-Man (Supreme)", "Mystic"],
+      ["Spider-Punk", "Science"],
+      ["Spider-Woman", "Science"],
+      ["Spiral", "Mutant"],
+      ["Squirrel Girl", "Skill"],
+      ["Star-Lord", "Tech"],
+      ["Storm", "Mutant"],
+      ["Storm (Pyramid X)", "Mutant"],
+      ["Stryfe", "Mutant"],
+      ["Sunspot", "Mutant"],
+      ["Superior Iron Man", "Cosmic"],
+      ["Super-Skrull", "Cosmic"],
+      ["Taskmaster", "Skill"],
+      ["Terrax", "Cosmic"],
+      ["Thing", "Science"],
+      ["Thor", "Cosmic"],
+      ["Thor (Jane Foster)", "Mystic"],
+      ["Thor (Ragnarok)", "Cosmic"],
+      ["Tigra", "Mystic"],
+      ["Tinkerer", "Tech"],
+      ["Titania", "Science"],
+      ["Toad", "Mutant"],
+      ["Ultron", "Tech"],
+      ["Ultron (Classic)", "Tech"],
+      ["Unstoppable Colossus", "Mystic"],
+      ["Valkyrie", "Cosmic"],
+      ["Venom", "Cosmic"],
+      ["Venompool", "Cosmic"],
+      ["Venom the Duck", "Cosmic"],
+      ["Vision", "Tech"],
+      ["Vision (Age of Ultron)", "Tech"],
+      ["Void", "Science"],
+      ["Vulture", "Tech"],
+      ["Warlock", "Tech"],
+      ["Wasp", "Science"],
+      ["White Tiger", "Skill"],
+      ["Wiccan", "Mystic"],
+      ["Winter Soldier", "Skill"],
+      ["Wolverine", "Mutant"],
+      ["Wolverine (Weapon X)", "Mutant"],
+      ["Wong", "Mystic"],
+      ["X-23", "Mutant"],
+      ["Yondu", "Tech"]
+    ].filter(([n, c]) => Boolean(c));
+
+    const CHAMP_CLASS_MAP = new Map(
+      CHAMPIONS.map(([name, cls]) => [name.trim().toLowerCase(), cls])
+    );
+
     const STORAGE_KEY = "mcoc_aw_diversity_roster_v2";
     const SLOTS_PER_MEMBER = 5;
     const DEFAULT_MEMBERS_PER_BG = 10;
@@ -665,16 +939,17 @@
         slots.forEach((slot, sIdx) => {
           const hasChamp = Boolean(slot.champ && slot.champ.trim());
           const isDup = hasChamp && (counts.get(norm(slot.champ)) || 0) > 1;
+          const resolvedCls = slot.cls || CHAMP_CLASS_MAP.get(norm(slot.champ)) || "";
 
           const tile = document.createElement("div");
           tile.className = "champ-tile" + (hasChamp ? " filled" : "") + (isDup ? " dup" : "");
-          tile.addEventListener("click", () => openSlotModal(bgId, member.id, sIdx, slot));
+          tile.addEventListener("click", () => openSlotModal(bgId, member.id, sIdx, { champ: slot.champ, cls: resolvedCls }));
 
           if (!hasChamp) {
             tile.innerHTML = '<span class="empty-dash">-</span>';
           } else {
-            const clsTag = slot.cls ? slot.cls.slice(0, 3).toUpperCase() : "";
-            const clsStyle = slot.cls ? " cls-" + slot.cls : "";
+            const clsTag = resolvedCls ? resolvedCls.slice(0, 3).toUpperCase() : "";
+            const clsStyle = resolvedCls ? " cls-" + resolvedCls : "";
             tile.innerHTML =
               '<div class="portrait' + clsStyle + '">' +
                 '<span class="portrait-init">' + esc(initials(slot.champ)) + "</span>" +
@@ -746,7 +1021,11 @@
         members.forEach((m, idx) => {
           const champs = (m.slots || [])
             .slice(0, SLOTS_PER_MEMBER)
-            .map((s) => (s && s.champ && s.champ.trim() ? s.champ.trim() + (s.cls ? " [" + s.cls + "]" : "") : "-"));
+            .map((s) => {
+              if (!s || !s.champ || !s.champ.trim()) return "-";
+              const c = s.cls || CHAMP_CLASS_MAP.get(norm(s.champ)) || "";
+              return s.champ.trim() + (c ? " (" + c + ")" : "");
+            });
           lines.push((idx + 1) + ". " + m.name + ": " + champs.join(" | "));
         });
         lines.push("");
@@ -839,17 +1118,61 @@
       render();
     });
 
+    const champInput = document.getElementById("champNameInput");
+    const classSelect = document.getElementById("champClassSelect");
+    const suggestBox = document.getElementById("champSuggestions");
+
+    function updateSuggestions() {
+      const q = norm(champInput.value);
+      const matched = q
+        ? CHAMPIONS.filter(([name]) => norm(name).includes(q)).slice(0, 12)
+        : CHAMPIONS.slice(0, 10);
+
+      if (matched.length === 0) {
+        suggestBox.classList.add("hidden");
+        suggestBox.innerHTML = "";
+        return;
+      }
+
+      suggestBox.innerHTML = "";
+      matched.forEach(([name, cls]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggest-item";
+        btn.innerHTML =
+          "<span>" + esc(name) + "</span>" +
+          '<span class="suggest-cls cls-' + esc(cls) + '">' + esc(cls) + "</span>";
+        btn.addEventListener("click", () => {
+          champInput.value = name;
+          classSelect.value = cls;
+          suggestBox.classList.add("hidden");
+        });
+        suggestBox.appendChild(btn);
+      });
+      suggestBox.classList.remove("hidden");
+    }
+
+    champInput.addEventListener("input", () => {
+      const exactCls = CHAMP_CLASS_MAP.get(norm(champInput.value));
+      if (exactCls) classSelect.value = exactCls;
+      updateSuggestions();
+    });
+
+    champInput.addEventListener("focus", updateSuggestions);
+
     function openSlotModal(bgId, memberId, slotIndex, slotData) {
       activeSlot = { bgId, memberId, slotIndex };
       document.getElementById("slotModalTitle").textContent = "Slot " + (slotIndex + 1) + " Defender";
-      document.getElementById("champNameInput").value = (slotData && slotData.champ) || "";
-      document.getElementById("champClassSelect").value = (slotData && slotData.cls) || "";
+      champInput.value = (slotData && slotData.champ) || "";
+      classSelect.value = (slotData && slotData.cls) || CHAMP_CLASS_MAP.get(norm(champInput.value)) || "";
       document.getElementById("slotModal").classList.remove("hidden");
-      setTimeout(() => document.getElementById("champNameInput").focus(), 20);
+      updateSuggestions();
+      setTimeout(() => champInput.focus(), 20);
     }
 
     function closeSlotModal() {
       activeSlot = null;
+      suggestBox.classList.add("hidden");
       document.getElementById("slotModal").classList.add("hidden");
     }
 
@@ -858,8 +1181,9 @@
     document.getElementById("slotForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!activeSlot) return;
-      const champ = document.getElementById("champNameInput").value.trim();
-      const cls = document.getElementById("champClassSelect").value;
+      const champ = champInput.value.trim();
+      if (!champ) return;
+      const cls = classSelect.value || CHAMP_CLASS_MAP.get(norm(champ)) || "";
       const { bgId, memberId, slotIndex } = activeSlot;
       const target = (state.bgs[bgId] || []).find((x) => x.id === memberId);
       if (target) {
